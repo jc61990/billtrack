@@ -4,7 +4,7 @@ Self-hosted bill, paycheck, savings and investment tracker built around the **we
 roles, two-factor sign-in, alerts by email and phone push, and encryption at every layer: the database on disk,
 secrets inside it, and every byte of browser traffic.
 
-![version](https://img.shields.io/badge/version-3.8.0-blue)
+![version](https://img.shields.io/badge/version-3.8.1-blue)
 
 ## Features
 
@@ -59,7 +59,7 @@ your data to send alerts and build reports, so this is not zero-knowledge end-to
 ### Ubuntu + systemd (HTTPS on 443 out of the box)
 ```bash
 git clone <your-repo> billtrack && cd billtrack
-sudo ./setup.sh
+sudo bash setup.sh
 ```
 There are no command-line options or install variables. The first run asks:
 
@@ -72,7 +72,7 @@ There are no command-line options or install variables. The first run asks:
 It then prints the address (e.g. `https://192.168.1.50`) and how to trust the certificate on your devices.
 Email, push and everything else are set in **Admin → System settings**.
 
-**Updating:** `git pull && sudo ./setup.sh`. It shows your saved answers and asks *Keep these settings?*. Press
+**Updating:** `git pull && sudo bash setup.sh`. It shows your saved answers and asks *Keep these settings?*. Press
 Enter to keep them, or `n` to change the proxy choice or certificate names, issue a fresh certificate, or start a
 new certificate authority. Answers are stored in `/etc/billtrack/install.conf` (root-only). Run without a terminal
 (e.g. from automation) and it silently reuses the saved answers.
@@ -81,7 +81,7 @@ Updates **never** overwrite the env file, the database key, the database, the CA
 `/opt/billtrack/src` (root-owned). Data: `/var/lib/billtrack`. Key: `/etc/billtrack/db.key`. **Back up the key
 separately** (password manager); without it the data is gone.
 
-Upgrading from 1.x: `git pull && sudo ./setup.sh`. Plaintext 1.0 databases are encrypted automatically; the
+Upgrading from 1.x: `git pull && sudo bash setup.sh`. Plaintext 1.0 databases are encrypted automatically; the
 original user becomes admin.
 
 #### How HTTPS is set up
@@ -184,6 +184,12 @@ Back / Next. Rerun it from Admin → Overview, which also shows a setup checklis
 own (empty) data. Bank links move from the admin portal to each user's **Bank links** page; the calendar
 subscription becomes a private link per user (Settings → Calendar app).
 
+## Install troubleshooting
+- **`setup.sh: Bad substitution` / `EUID: parameter not set`** (versions before 3.8.1): it was started with `sh`,
+  which on Ubuntu is `dash`. Use `sudo bash setup.sh`. From 3.8.1 the script switches to bash by itself.
+- **`./setup.sh: Permission denied`**: the file lost its executable bit (e.g. uploaded without it). Use
+  `sudo bash setup.sh`, and fix the repo once with `git update-index --chmod=+x setup.sh && git commit -m "setup.sh executable"`.
+
 ## GitHub checks (CI) and the "Run failed" emails
 Every push, and every Monday, GitHub runs three separate checks, and the email names the one that failed:
 
@@ -238,7 +244,7 @@ Admin → System settings → *Default time zone* only applies to people who hav
 | **Key file** `/etc/billtrack/db.key` | this server | unlocking on this server (with the passphrase) |
 | **Backup password** | password manager (choose per backup; must differ from the passphrase) | opening a `.btdr` file |
 
-- Upgrading from 2.8: `sudo ./setup.sh` explains and asks you to choose the passphrase, then re-encrypts the
+- Upgrading from 2.8: `sudo bash setup.sh` explains and asks you to choose the passphrase, then re-encrypts the
   database and every on-server backup with a new data key. New installs choose it during setup.
 - After a reboot: `sudo billtrack-manage unlock`. Until then the web page shows **Locked** and nothing is served or
   sent; it refreshes itself once unlocked. `sudo billtrack-manage lock` forgets the key on demand.
@@ -258,7 +264,7 @@ those are left out; restoring then makes a new CA that devices must trust again.
 
 ### Restore onto a fresh server
 1. Install the OS, copy the `.btdr` file to it, `git clone` BillTrack, `cd billtrack`.
-2. `sudo ./setup.sh` → choose **2) Restore from a disaster-recovery backup** → give the file path.
+2. `sudo bash setup.sh` → choose **2) Restore from a disaster-recovery backup** → give the file path.
 3. Enter the **backup password**, then the **database passphrase**.
 
 Setup installs everything, restores the database and configuration, makes a new key file for this server and

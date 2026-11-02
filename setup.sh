@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BillTrack installer / updater for Ubuntu 22.04/24.04.  Run:  sudo ./setup.sh
+# BillTrack installer / updater for Ubuntu 22.04/24.04.  Run:  sudo bash setup.sh   (or sudo ./setup.sh)
 #
 # Everything is asked interactively; nothing is passed on the command line. Answers are saved to
 # /etc/billtrack/install.conf, so updates (git pull && sudo ./setup.sh) just ask "keep these settings?".
@@ -8,6 +8,11 @@
 #   - env file, database key, database and certificate authority are NEVER overwritten
 #   - a v1.0 plaintext database is encrypted automatically (plaintext copy kept as .plain.bak)
 #   - HTTPS on 443 via nginx with an auto-generated local CA + server certificate
+
+# Started as `sh setup.sh`? On Ubuntu sh is dash, which lacks bash features used below: re-run under bash.
+# (This line is plain POSIX sh on purpose; keep it before anything bash-specific.)
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
+
 set -euo pipefail
 
 APP_DIR=/opt/billtrack
@@ -25,7 +30,7 @@ PORT=8080
 SVC_USER=billtrack
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-[[ $EUID -eq 0 ]] || { echo "Run with sudo: sudo ./setup.sh"; exit 1; }
+[[ $EUID -eq 0 ]] || { echo "Run with sudo: sudo bash setup.sh"; exit 1; }
 [[ -f "$SRC_DIR/app/main.py" ]] || { echo "Run from the repo root"; exit 1; }
 [[ $# -eq 0 ]] || { echo "setup.sh takes no options - it will ask you what it needs."; exit 1; }
 

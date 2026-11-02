@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.8.1 - 2026-10-28
+### Fixed
+- `sudo sh setup.sh` failed with `Bad substitution` / `EUID: parameter not set`: on Ubuntu `sh` is `dash`, and the
+  installer uses bash features. The first command is now a plain-POSIX guard that re-runs the script under bash,
+  so `sh setup.sh`, `bash setup.sh` and `./setup.sh` all work. Docs now say `sudo bash setup.sh` (works even if the
+  file lost its executable bit), with an install troubleshooting section.
+
 ## 3.8.0 - 2026-10-23
 ### Added
 - **Paycheck splits**: per paycheck, fixed amounts to other accounts; the main account gets the rest. Used by the
